@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Interview Agent – Practice interviews online</title>
+<meta name="description" content="Practise HR and technical interview questions, get feedback on your answers and review past sessions.">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#1f2937;--mute:#5b6472;--line:#d6d9df;--acc:#0b5cab;--acc2:#084a8a;--ok:#1b7f4b;--warn:#a85a0a;--soft:#e8f0f9}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1c2027;--ink:#e6e8eb;--mute:#9aa3b0;--line:#323844;--acc:#5ea3e8;--acc2:#8abbee;--ok:#5cc58c;--warn:#e0a35c;--soft:#222c3a}}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0)}
+a{color:var(--acc)}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
+nav a{display:inline-block;padding:16px 10px;color:var(--mute);text-decoration:none;font-size:15px;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ink);border-bottom-color:var(--acc)}
+main{padding:28px 0 48px;min-height:70vh}
+h1{font-size:28px;line-height:1.25;margin:0 0 10px}
+h2{font-size:20px;margin:28px 0 8px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid .card{margin:0}
+label{display:block;font-weight:600;margin:0 0 4px;font-size:15px}
+select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px 10px}
+textarea{min-height:170px;resize:vertical}
+select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
+button,.btn{font:inherit;font-weight:600;border-radius:4px;padding:9px 16px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+@media (prefers-color-scheme:dark){button,.btn{color:#0d1a2a}}
+button:hover,.btn:hover{background:var(--acc2);border-color:var(--acc2)}
+button.sec{background:transparent;color:var(--acc)}
+button.sec:hover{background:var(--soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.meta{color:var(--mute);font-size:14px}
+.qtext{font-size:21px;line-height:1.4;margin:6px 0 14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.fb h3{margin-top:14px}
+.fb ul{margin:4px 0 0;padding-left:20px}
+.good{color:var(--ok)}.bad{color:var(--warn)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:1px 8px;font-size:13px;margin:0 6px 6px 0}
+.tag.hit{border-color:var(--ok);color:var(--ok)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}
+.err{border-left:4px solid var(--warn);padding:8px 12px;background:var(--card);margin:10px 0}
+footer{border-top:1px solid var(--line);background:var(--card);padding:18px 0 calc(18px + env(safe-area-inset-bottom,0));font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#home">AI Interview Agent</a>
+<nav aria-label="Main"><a href="#home" data-p="home">Home</a><a href="#practice" data-p="practice">Practice</a><a href="#history" data-p="history">My sessions</a><a href="#about" data-p="about">About</a></nav>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap">AI Interview Agent &ndash; BCA Semester V project, Group 28, Chhatrapati Shivaji Maharaj University, Panvel. Feedback is guidance only and does not replace a human interviewer.</div></footer>
+
+<script>
+// If your Express backend is running, set API_URL (e.g. "https://your-api.onrender.com")
+// and the app will POST answers to /api/answers/feedback. Leave empty to use built-in checks.
+var API_URL = "";
+
+var BANK = {
+ hr:{name:"HR and general",qs:[
+  {q:"Tell me about yourself."},
+  {q:"Why should we hire you?"},
+  {q:"What is your biggest strength, and one area you are working to improve?"},
+  {q:"Describe a difficult situation you handled and what you did."},
+  {q:"Tell me about a disagreement in a team and how it was resolved."},
+  {q:"Where do you see yourself in five years?"},
+  {q:"Why do you want to work at this company?"}]},
+ fe:{name:"Frontend / React",qs:[
+  {q:"What is the virtual DOM in React and why does it matter?",k:["diff","real dom","render","update","component"]},
+  {q:"What is the difference between props and state?",k:["parent","read-only","re-render","component","change"]},
+  {q:"What do useEffect and its dependency array do?",k:["side effect","dependenc","mount","cleanup","render"]},
+  {q:"How would you make a web page responsive?",k:["media quer","flex","grid","mobile","viewport"]},
+  {q:"What is the difference between == and === in JavaScript?",k:["type","coercion","strict","value"]},
+  {q:"Explain closures in JavaScript with a use case.",k:["scope","function","variable","outer","remember"]}]},
+ be:{name:"Backend / Node and Express",qs:[
+  {q:"What is middleware in Express?",k:["request","response","next","route","function"]},
+  {q:"Explain REST and the common HTTP methods.",k:["get","post","put","delete","resource","stateless"]},
+  {q:"How do you handle errors in an async Express route?",k:["try","catch","next","status","async"]},
+  {q:"How do you keep an API key secret in a web application?",k:["environment",".env","server","git","browser"]},
+  {q:"What is a JWT and how is it used for login?",k:["token","sign","header","verify","stateless"]},
+  {q:"What does the event loop do in Node.js?",k:["single","non-blocking","callback","queue","async"]}]},
+ db:{name:"Database / MongoDB",qs:[
+  {q:"When would you choose MongoDB over a relational database?",k:["document","schema","flexible","join","scal"]},
+  {q:"What is an index and why would you add one?",k:["query","fast","lookup","write","field"]},
+  {q:"Explain embedding versus referencing in MongoDB.",k:["embed","reference","one-to-many","size","read"]},
+  {q:"What does Mongoose add on top of the MongoDB driver?",k:["schema","model","validation","odm"]},
+  {q:"How would you model users, interviews and answers?",k:["user","interview","answer","reference","id"]},
+  {q:"What is the aggregation pipeline?",k:["stage","$match","$group","pipeline","transform"]}]}
+};
+var FILLER=["um","uh","like","basically","actually","you know","kind of","sort of"];
+var STRUCT=["first","then","because","for example","for instance","as a result","so that","finally","therefore","which meant"];
+var S=null; // current session
+var app=document.getElementById("app");
+
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function load(){try{return JSON.parse(localStorage.getItem("aia_sessions")||"[]")}catch(e){return []}}
+function save(a){try{localStorage.setItem("aia_sessions",JSON.stringify(a));return true}catch(e){return false}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function words(t){return (t.trim().match(/\S+/g)||[]).length}
+function count(t,list){var n=0;list.forEach(function(w){var m=t.match(new RegExp("\\b"+w+"\\b","g"));if(m)n+=m.length});return n}
+
+function analyse(q,text){
+  var low=text.toLowerCase(),wc=words(text),good=[],bad=[],hits=[],miss=[];
+  if(wc<25)bad.push("The answer is very short ("+wc+" words). Aim for roughly 60 to 150 words.");
+  else if(wc>220)bad.push("The answer is long ("+wc+" words). Trim it so the main point is easy to follow.");
+  else good.push("Good length ("+wc+" words).");
+  var f=count(low,FILLER);
+  if(f>=4)bad.push("Filler words appear "+f+" times (like, basically, actually). Pause instead.");
+  else good.push("Few filler words.");
+  var st=count(low,STRUCT);
+  if(st>=2)good.push("The answer has a clear order, using linking words such as \"because\" or \"for example\".");
+  else bad.push("Add structure: state your point, explain why, then give an example.");
+  if(/\b\d+\b/.test(text))good.push("You used a specific number or figure.");
+  if(!q.k){
+    if(!/\b(i|my|we)\b/.test(low))bad.push("Talk about your own actions: use \"I\" and describe what you did.");
+    if(st<2||!/\b(result|outcome|learn|learned|improved|achieved)\b/.test(low))bad.push("End with the result or what you learned.");
+  }else{
+    q.k.forEach(function(k){(low.indexOf(k)>-1?hits:miss).push(k)});
+    if(hits.length>=Math.ceil(q.k.length*0.6))good.push("You covered most of the expected points.");
+    else bad.push("Several expected points are missing. See the list below.");
+  }
+  return {wc:wc,good:good,bad:bad,hits:hits,miss:miss,total:q.k?q.k.length:0};
+}
+async function getFeedback(q,text){
+  if(API_URL){
+    try{
+      var r=await fetch(API_URL.replace(/\/$/,"")+"/api/answers/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.q,answer:text})});
+      if(!r.ok)throw new Error("Server returned "+r.status);
+      var d=await r.json();
+      d.local=analyse(q,text);d.remote=true;return d;
+    }catch(e){var a=analyse(q,text);a.notice="Could not reach the server ("+e.message+"). Showing built-in checks instead.";return a}
+  }
+  return analyse(q,text);
+}
+
+/* ---------- views ---------- */
+function home(){
+  var n=load().length;
+  app.innerHTML=
+  '<h1>Practise interviews before the real one</h1>'+
+  '<p class="lead">Answer HR and technical questions in a mock interview, see what your answer covered and what was missing, and look back at earlier sessions.</p>'+
+  '<div class="actions"><a class="btn" href="#practice">Start a mock interview</a>'+(n?'<a class="btn sec" style="text-decoration:none" href="#history">View '+n+' saved session'+(n>1?'s':'')+'</a>':'')+'</div>'+
+  '<h2>How a session works</h2>'+
+  '<div class="grid">'+
+  '<div class="card"><h3>1. Choose a topic</h3><p class="meta">HR, Frontend, Backend or Database. Each session has five questions.</p></div>'+
+  '<div class="card"><h3>2. Write your answer</h3><p class="meta">Type the answer as you would say it in the room. Take as long as you need.</p></div>'+
+  '<div class="card"><h3>3. Read the feedback</h3><p class="meta">Length, filler words, structure and expected technical points are checked straight away.</p></div>'+
+  '<div class="card"><h3>4. Review later</h3><p class="meta">Finished sessions are stored in this browser so you can compare attempts.</p></div></div>'+
+  '<h2>Who it is for</h2><p>Students, fresh graduates and job seekers preparing for campus drives, HR rounds and entry-level technical interviews.</p>';
+}
+
+function practice(){
+  if(S&&S.i<S.qs.length){return question()}
+  var opts=Object.keys(BANK).map(function(k){return '<option value="'+k+'">'+BANK[k].name+'</option>'}).join("");
+  app.innerHTML='<h1>Mock interview</h1><p class="lead">Pick a topic to begin. You will get five questions in random order.</p>'+
+  '<div class="card"><div class="row"><div><label for="cat">Topic</label><select id="cat">'+opts+'</select></div></div>'+
+  '<div class="actions"><button id="go">Start interview</button></div></div>';
+  document.getElementById("go").onclick=function(){
+    var c=document.getElementById("cat").value;
+    S={cat:c,qs:shuffle(BANK[c].qs).slice(0,5),i:0,res:[],t:Date.now()};
+    question();
+  };
+}
+
+function question(){
+  var q=S.qs[S.i],pct=Math.round(S.i/S.qs.length*100);
+  app.innerHTML='<p class="meta">'+BANK[S.cat].name+' &ndash; question '+(S.i+1)+' of '+S.qs.length+'</p>'+
+  '<div class="bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="card"><p class="qtext">'+esc(q.q)+'</p>'+
+  '<label for="ans">Your answer</label><textarea id="ans" placeholder="Type your answer here"></textarea>'+
+  '<div class="meta" id="wc">0 words</div><div id="msg"></div>'+
+  '<div class="actions"><button id="sub">Submit answer</button><button class="sec" id="skip">Skip question</button><button class="sec" id="quit">End session</button></div></div><div id="fb"></div>';
+  var ta=document.getElementById("ans");
+  ta.oninput=function(){document.getElementById("wc").textContent=words(ta.value)+" words"};
+  ta.focus();
+  document.getElementById("sub").onclick=submit;
+  document.getElementById("skip").onclick=function(){S.res.push({q:q.q,skipped:true});next()};
+  document.getElementById("quit").onclick=finish;
+}
+
+async function submit(){
+  var q=S.qs[S.i],ta=document.getElementById("ans"),t=ta.value.trim(),msg=document.getElementById("msg");
+  if(!t){msg.innerHTML='<div class="err">Write an answer before submitting, or skip the question.</div>';return}
+  if(words(t)<5){msg.innerHTML='<div class="err">That is too short to review. Write at least a full sentence.</div>';return}
+  msg.innerHTML="";
+  var b=document.getElementById("sub");b.disabled=true;b.textContent="Checking...";
+  var f=await getFeedback(q,t);
+  S.res.push({q:q.q,a:t,wc:f.wc,hits:f.hits.length,total:f.total,good:f.good,bad:f.bad});
+  ta.disabled=true;document.getElementById("skip").remove();b.remove();
+  var h='<div class="card fb"><h2 style="margin-top:0">Feedback</h2>';
+  if(f.notice)h+='<div class="err">'+esc(f.notice)+'</div>';
+  if(f.good.length)h+='<h3 class="good">What worked</h3><ul>'+f.good.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul>';
+  if(f.bad.length)h+='<h3 class="bad">What to improve</h3><ul>'+f.bad.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul>';
+  if(f.total){h+='<h3>Expected points ('+f.hits.length+' of '+f.total+' mentioned)</h3><p>'+
+    f.hits.map(function(k){return'<span class="tag hit">'+esc(k)+'</span>'}).join("")+
+    f.miss.map(function(k){return'<span class="tag">'+esc(k)+'</span>'}).join("")+
+    '</p><p class="meta">Keyword matching is a rough check. A correct answer in different words can still be right.</p>'}
+  if(f.remote&&f.feedback)h+='<h3>Detailed feedback</h3><p>'+esc(f.feedback)+'</p>';
+  h+='<div class="actions"><button id="nx">'+(S.i+1<S.qs.length?'Next question':'Finish session')+'</button></div></div>';
+  document.getElementById("fb").innerHTML=h;
+  document.getElementById("nx").onclick=next;
+  document.getElementById("nx").focus();
+}
+function next(){S.i++;if(S.i>=S.qs.length)finish();else question();window.scrollTo(0,0)}
+
+function finish(){
+  var ans=S.res.filter(function(r){return !r.skipped});
+  var rec={id:Date.now(),date:new Date().toISOString(),cat:S.cat,asked:S.res.length,answered:ans.length,
+    avg:ans.length?Math.round(ans.reduce(function(s,r){return s+r.wc},0)/ans.length):0,
+    hits:ans.reduce(function(s,r){return s+r.hits},0),total:ans.reduce(function(s,r){return s+r.total},0)};
+  var saved=false;
+  if(ans.length){var a=load();a.unshift(rec);saved=save(a)}
+  var done=S;S=null;
+  var h='<h1>Session complete</h1><div class="card"><p>You answered '+rec.answered+' of '+rec.asked+' questions in '+esc(BANK[rec.cat].name)+'. Average answer length: '+rec.avg+' words.'+
+   (rec.total?' You mentioned '+rec.hits+' of '+rec.total+' expected technical points.':'')+'</p>'+
+   (ans.length?(saved?'<p class="meta">This session was saved in your browser.</p>':'<div class="err">Your browser blocked saving, so this session will not appear in My sessions.</div>'):'<p class="meta">Nothing was answered, so nothing was saved.</p>')+
+   '<div class="actions"><button id="again">Practise again</button><a class="btn sec" style="text-decoration:none" href="#history">My sessions</a></div></div>';
+  var weak=ans.filter(function(r){return r.bad&&r.bad.length>1});
+  if(weak.length){h+='<h2>Answers worth redoing</h2>';weak.forEach(function(r){h+='<div class="card"><h3>'+esc(r.q)+'</h3><ul>'+r.bad.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'})}
+  app.innerHTML=h;
+  document.getElementById("again").onclick=function(){location.hash="#practice";route()};
+}
+
+function history(){
+  var a=load();
+  var h='<h1>My sessions</h1>';
+  if(!a.length){app.innerHTML=h+'<p class="lead">No sessions yet. Finish a mock interview and it will appear here.</p><div class="actions"><a class="btn" href="#practice">Start a mock interview</a></div>';return}
+  h+='<p class="meta">Stored only in this browser on this device.</p><div class="scroll"><table><thead><tr><th>Date</th><th>Topic</th><th>Answered</th><th>Avg. words</th><th>Technical points</th></tr></thead><tbody>';
+  a.forEach(function(r){
+    var d=new Date(r.date).toLocaleString([], {day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    h+='<tr><td>'+esc(d)+'</td><td>'+esc(BANK[r.cat]?BANK[r.cat].name:r.cat)+'</td><td>'+r.answered+' of '+r.asked+'</td><td>'+r.avg+'</td><td>'+(r.total?r.hits+' of '+r.total:'&ndash;')+'</td></tr>';
+  });
+  h+='</tbody></table></div><div class="actions"><button class="sec" id="clr">Delete all sessions</button></div>';
+  app.innerHTML=h;
+  document.getElementById("clr").onclick=function(){if(confirm("Delete all saved sessions from this browser?")){save([]);history()}};
+}
+
+function about(){
+  app.innerHTML='<h1>About this project</h1>'+
+  '<p>AI Interview Agent is a BCA Semester V project at Chhatrapati Shivaji Maharaj University, Panvel, Navi Mumbai, guided by Yash Karnik. It is built as a practice aid for students who do not always have someone to run a mock interview with them.</p>'+
+  '<h2>What this version does</h2><ul><li>Asks questions from HR, Frontend, Backend and Database sets</li><li>Checks answer length, filler words, structure and expected technical points</li><li>Saves finished sessions in the browser</li></ul>'+
+  '<h2>What it does not do</h2><p>The built-in feedback uses fixed rules, not an AI model, and it is not a score or a hiring judgement. When the Express and MongoDB backend with an AI service is connected, answers can be reviewed by the model instead.</p>'+
+  '<h2>Technology</h2><p>React, Node.js, Express and MongoDB with an external AI API, as described in the project report.</p>'+
+  '<h2>Team (Group 28)</h2><div class="scroll"><table><thead><tr><th>Student ID</th><th>Name</th></tr></thead><tbody>'+
+  '<tr><td>G242060</td><td>Esakiraj Murugan Yogeshwar</td></tr><tr><td>G242710</td><td>Yuvraj Sanjay Mhatre</td></tr><tr><td>G242070</td><td>Sunil Suryakant Suryawanshi</td></tr><tr><td>G243309</td><td>Hrithik Deepak Kokate</td></tr><tr><td>G242065</td><td>Pranay Vasudev Kotkar</td></tr></tbody></table></div>';
+}
+
+function route(){
+  var p=(location.hash||"#home").slice(1);
+  if(!{home:home,practice:practice,history:history,about:about}[p])p="home";
+  document.querySelectorAll("nav a").forEach(function(a){a.className=a.dataset.p===p?"on":""});
+  ({home:home,practice:practice,history:history,about:about})[p]();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
